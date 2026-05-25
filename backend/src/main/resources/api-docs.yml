@@ -1,0 +1,598 @@
+openapi: 3.0.0
+info:
+  title: 简易微博 API 文档
+  description: 简易社交分享平台的后端接口文档
+  version: 1.0.0
+  contact:
+    name: 开发团队
+    email: dev@example.com
+
+servers:
+  - url: http://localhost:8080/api
+    description: 本地开发服务器
+
+paths:
+  /users/register:
+    post:
+      summary: 用户注册
+      tags:
+        - 用户管理
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRegisterRequest'
+      responses:
+        '200':
+          description: 注册成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '400':
+          description: 请求参数错误
+
+  /users/login:
+    post:
+      summary: 用户登录
+      tags:
+        - 用户管理
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserLoginRequest'
+      responses:
+        '200':
+          description: 登录成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+              example:
+                code: 200
+                message: "登录成功"
+                data:
+                  userId: 1
+                  username: "testuser"
+                  sessionId: "abc123"
+        '401':
+          description: 用户名或密码错误
+
+  /users/logout:
+    post:
+      summary: 用户登出
+      tags:
+        - 用户管理
+      parameters:
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      responses:
+        '200':
+          description: 登出成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /users/info/{userId}:
+    get:
+      summary: 获取用户信息
+      tags:
+        - 用户管理
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 用户ID
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /users/stats/{userId}:
+    get:
+      summary: 获取用户统计信息
+      tags:
+        - 用户管理
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 用户ID
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /weibos:
+    post:
+      summary: 创建微博
+      tags:
+        - 微博管理
+      parameters:
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeiboCreateRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+    get:
+      summary: 获取微博列表
+      tags:
+        - 微博管理
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 页码（从0开始）
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: 每页数量
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /weibos/{id}:
+    get:
+      summary: 获取微博详情
+      tags:
+        - 微博管理
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 微博ID
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+    put:
+      summary: 更新微博
+      tags:
+        - 微博管理
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 微博ID
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/WeiboCreateRequest'
+      responses:
+        '200':
+          description: 更新成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '403':
+          description: 无权限修改
+
+    delete:
+      summary: 删除微博
+      tags:
+        - 微博管理
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 微博ID
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '403':
+          description: 无权限删除
+
+  /weibos/user/{userId}:
+    get:
+      summary: 获取用户微博列表
+      tags:
+        - 微博管理
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 用户ID
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 页码
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: 每页数量
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /weibos/liked/{userId}:
+    get:
+      summary: 获取用户点赞的微博列表
+      tags:
+        - 微博管理
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 用户ID
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 页码
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 10
+          description: 每页数量
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /weibos/stats:
+    get:
+      summary: 获取微博统计信息
+      tags:
+        - 微博管理
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /comments:
+    post:
+      summary: 创建评论
+      tags:
+        - 评论管理
+      parameters:
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CommentCreateRequest'
+      responses:
+        '200':
+          description: 创建成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /comments/weibo/{weiboId}:
+    get:
+      summary: 获取微博评论列表
+      tags:
+        - 评论管理
+      parameters:
+        - name: weiboId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 微博ID
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 0
+          description: 页码
+        - name: size
+          in: query
+          schema:
+            type: integer
+            default: 20
+          description: 每页数量
+      responses:
+        '200':
+          description: 获取成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /comments/{id}:
+    delete:
+      summary: 删除评论
+      tags:
+        - 评论管理
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 评论ID
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      responses:
+        '200':
+          description: 删除成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+        '403':
+          description: 无权限删除
+
+  /likes/toggle/{weiboId}:
+    post:
+      summary: 点赞/取消点赞
+      tags:
+        - 点赞管理
+      parameters:
+        - name: weiboId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 微博ID
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      responses:
+        '200':
+          description: 操作成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+  /likes/status/{weiboId}:
+    get:
+      summary: 查询点赞状态
+      tags:
+        - 点赞管理
+      parameters:
+        - name: weiboId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: 微博ID
+        - name: sessionId
+          in: header
+          required: true
+          schema:
+            type: string
+          description: 用户会话ID
+      responses:
+        '200':
+          description: 查询成功
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiResponse'
+
+components:
+  schemas:
+    UserRegisterRequest:
+      type: object
+      required:
+        - username
+        - email
+        - password
+      properties:
+        username:
+          type: string
+          description: 用户名
+          example: "testuser"
+        email:
+          type: string
+          description: 邮箱
+          example: "test@example.com"
+        password:
+          type: string
+          description: 密码
+          example: "password123"
+
+    UserLoginRequest:
+      type: object
+      required:
+        - username
+        - password
+      properties:
+        username:
+          type: string
+          description: 用户名
+        password:
+          type: string
+          description: 密码
+
+    WeiboCreateRequest:
+      type: object
+      required:
+        - content
+      properties:
+        content:
+          type: string
+          description: 微博内容
+        images:
+          type: array
+          items:
+            type: string
+          description: 图片URL列表
+
+    CommentCreateRequest:
+      type: object
+      required:
+        - weiboId
+        - content
+      properties:
+        weiboId:
+          type: integer
+          description: 微博ID
+        content:
+          type: string
+          description: 评论内容
+
+    ApiResponse:
+      type: object
+      properties:
+        code:
+          type: integer
+          description: 状态码
+        message:
+          type: string
+          description: 响应消息
+        data:
+          type: object
+          description: 响应数据
+        timestamp:
+          type: string
+          format: date-time
+          description: 时间戳
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        avatar:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+
+    Weibo:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        images:
+          type: array
+          items:
+            type: string
+        user:
+          $ref: '#/components/schemas/User'
+        likes:
+          type: integer
+        comments:
+          type: integer
+        liked:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+
+    Comment:
+      type: object
+      properties:
+        id:
+          type: integer
+        content:
+          type: string
+        user:
+          $ref: '#/components/schemas/User'
+        createdAt:
+          type: string
+          format: date-time
